@@ -1,0 +1,113 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}
+    SIGIT | Panel de control
+{% endblock %}
+
+{% block content %}
+
+<h1>Panel de control</h1>
+
+<p class="descripcion">
+    Bienvenido, {{ request.user.username }}.
+    Consulta el estado de las incidencias e intervenciones
+    técnicas del sistema.
+</p>
+
+<div class="tarjetas">
+
+    <div class="tarjeta" style="border-left-color: #193653;">
+        <h3>Total de incidencias</h3>
+        <div class="numero">{{ total }}</div>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #2563eb;">
+        <h3>Abiertas</h3>
+        <div class="numero azul">{{ abiertas }}</div>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #d97706;">
+        <h3>En progreso</h3>
+        <div class="numero naranja">{{ en_progreso }}</div>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #16805b;">
+        <h3>Resueltas</h3>
+        <div class="numero verde">{{ resueltas }}</div>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #64748b;">
+        <h3>Cerradas</h3>
+        <div class="numero gris">{{ cerradas }}</div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Últimas incidencias</h2>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Asunto</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th>Técnico asignado</th>
+                    <th>Fecha de apertura</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for incidencia in ultimas_incidencias %}
+
+                <tr>
+
+                    <td>{{ incidencia.asunto }}</td>
+
+                    <td>
+                        <span class="estado estado-{{ incidencia.estado }}">
+                            {{ incidencia.get_estado_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ incidencia.prioridad.nombre }}</td>
+
+                    <td>
+                        {% if incidencia.tecnico %}
+                            {{ incidencia.tecnico.username }}
+                        {% else %}
+                            Sin asignar
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ incidencia.fecha_apertura|date:"d/m/Y H:i" }}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5">
+                        No existen incidencias registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

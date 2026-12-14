@@ -1,0 +1,187 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}SIGIT | Detalle de incidencia{% endblock %}
+
+{% block content %}
+
+<h1>Detalle de incidencia</h1>
+<p>Consulta de información y seguimiento del ticket.</p>
+
+<div style="margin: 20px 0;">
+    <a href="{% url 'incidencias_listado' %}"
+       style="background: #173451; color: white;
+              padding: 10px 18px; border-radius: 6px;
+              text-decoration: none;">
+        Volver al listado
+    </a>
+
+    {% if request.user.is_superuser or perms.incidencias.change_incidencia and request.user == incidencia.tecnico %}
+
+    <a href="{% url 'incidencia_editar' incidencia.id_ticket %}"
+    style="background: #173451;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-left: 10px;">
+
+        Editar incidencia
+
+    </a>
+
+    {% endif %}
+
+</div>
+
+<div class="panel">
+
+    <h2>{{ incidencia.asunto }}</h2>
+
+    <p><strong>Identificador:</strong> {{ incidencia.id_ticket }}</p>
+
+    <p><strong>Descripción:</strong></p>
+    <p>{{ incidencia.descripcion }}</p>
+
+    <hr style="border: 0; border-top: 1px solid #dbe3ec;">
+
+    <div style="display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 20px;">
+
+        <div>
+            <strong>Estado</strong>
+            <p>
+                <span class="estado estado-{{ incidencia.estado }}">
+                    {{ incidencia.get_estado_display }}
+                </span>
+            </p>
+        </div>
+
+        <div>
+            <strong>Prioridad</strong>
+            <p>{{ incidencia.prioridad }}</p>
+        </div>
+
+        <div>
+            <strong>Categoría</strong>
+            <p>{{ incidencia.categoria }}</p>
+        </div>
+
+        <div>
+            <strong>Sede</strong>
+            <p>{{ incidencia.sede }}</p>
+        </div>
+
+        <div>
+            <strong>Solicitante</strong>
+            <p>{{ incidencia.solicitante }}</p>
+        </div>
+
+        <div>
+            <strong>Técnico asignado</strong>
+            <p>{{ incidencia.tecnico|default:"Sin asignar" }}</p>
+        </div>
+
+        <div>
+            <strong>Fecha de apertura</strong>
+            <p>{{ incidencia.fecha_apertura|date:"d/m/Y H:i" }}</p>
+        </div>
+
+        <div>
+            <strong>Fecha de vencimiento</strong>
+            <p>{{ incidencia.fecha_vencimiento|date:"d/m/Y H:i"|default:"No establecida" }}</p>
+        </div>
+
+        <div>
+            <strong>Fecha de cierre</strong>
+            <p>{{ incidencia.fecha_cierre|date:"d/m/Y H:i"|default:"Sin registrar" }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Historial de estados</h2>
+
+    <div class="tabla-contenedor">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Estado anterior</th>
+                    <th>Estado nuevo</th>
+                    <th>Usuario</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for registro in historial %}
+                <tr>
+                    <td>{{ registro.fecha_hora|date:"d/m/Y H:i" }}</td>
+                    <td>{{ registro.get_estado_anterior_display|default:"Creación" }}</td>
+                    <td>{{ registro.get_estado_nuevo_display }}</td>
+                    <td>{{ registro.autor }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        No existen cambios de estado registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Informes de intervención</h2>
+
+    {% if perms.incidencias.add_informeintervencion %}
+        {% if request.user == incidencia.tecnico %}
+
+            <a href="{% url 'intervencion_crear' incidencia.id_ticket %}"
+            class="btn-salir">
+                + Nueva intervención
+            </a>
+
+        {% endif %}
+    {% endif %}
+
+    {% for informe in intervenciones %}
+
+        <div style="padding: 20px; margin-bottom: 15px;
+                    background: #f0f4f8; border-radius: 8px;
+                    border-left: 4px solid #173451;">
+
+            <p><strong>Técnico:</strong> {{ informe.tecnico }}</p>
+
+            <p><strong>Fecha:</strong>
+                {{ informe.fecha_hora|date:"d/m/Y H:i" }}
+            </p>
+
+            <p><strong>Diagnóstico:</strong></p>
+            <p>{{ informe.diagnostico }}</p>
+
+            <p><strong>Actuaciones:</strong></p>
+            <p>{{ informe.actuaciones }}</p>
+
+            <p><strong>Solución:</strong></p>
+            <p>{{ informe.solucion|default:"Pendiente de solución" }}</p>
+
+        </div>
+
+    {% empty %}
+
+        <p>No existen informes de intervención registrados.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

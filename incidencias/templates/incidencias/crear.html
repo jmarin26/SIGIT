@@ -1,0 +1,52 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}SIGIT | Nueva incidencia{% endblock %}
+
+{% block content %}
+
+<h1>Nueva incidencia</h1>
+<p>Registra una nueva incidencia técnica en el sistema.</p>
+
+<div class="panel" style="max-width: 900px;">
+
+    <h2>Datos de la incidencia</h2>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <div style="display: flex; gap: 12px; margin-top: 25px;">
+
+            <button type="submit"
+                style="background: #173451;
+                       color: white;
+                       padding: 12px 20px;
+                       border: none;
+                       border-radius: 6px;
+                       cursor: pointer;">
+
+                Crear incidencia
+
+            </button>
+
+            <a href="{% url 'incidencias_listado' %}"
+               style="padding: 12px 20px;
+                      border: 1px solid #cbd5e1;
+                      border-radius: 6px;
+                      text-decoration: none;
+                      color: #173451;">
+
+                Cancelar
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

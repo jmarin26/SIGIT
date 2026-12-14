@@ -1,0 +1,39 @@
+{% extends "accounts/base.html" %}
+
+{% block title %}
+SIGIT | Nueva intervención
+{% endblock %}
+
+{% block content %}
+
+<h1>Nueva intervención técnica</h1>
+
+<p>
+    Registra el diagnóstico, las actuaciones y la solución
+    de la incidencia.
+</p>
+
+<div class="panel" style="max-width: 800px;">
+
+    <h2>{{ incidencia.asunto }}</h2>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit" class="btn-salir">
+            Registrar intervención
+        </button>
+
+        <a href="{% url 'incidencia_detalle' incidencia.id_ticket %}"
+           class="btn-secundario">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}

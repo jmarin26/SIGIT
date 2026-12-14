@@ -1,0 +1,143 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}SIGIT | Organización{% endblock %}
+
+{% block content %}
+
+<h1>Gestión de la organización</h1>
+
+<p>
+    Consulta las empresas y sedes registradas
+    en el sistema.
+</p>
+
+<div class="panel">
+
+    <h2>Empresas registradas</h2>
+
+    <p>Total de empresas: {{ empresas|length }}</p>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Razón social</th>
+                    <th>NIF</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Correo electrónico</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for empresa in empresas %}
+
+                <tr>
+                    <td>{{ empresa.razon_social }}</td>
+                    <td>{{ empresa.nif }}</td>
+                    <td>{{ empresa.direccion }}</td>
+                    <td>{{ empresa.telefono }}</td>
+                    <td>{{ empresa.email }}</td>
+
+                    <td>
+                        {% if empresa.activa %}
+                            <span style="color: #15803d;">
+                                Activa
+                            </span>
+                        {% else %}
+                            <span style="color: #b91c1c;">
+                                Inactiva
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        No existen empresas registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="panel" style="margin-top: 24px;">
+
+    <h2>Sedes registradas</h2>
+
+    <p>Total de sedes: {{ sedes|length }}</p>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Nombre de la sede</th>
+                    <th>Empresa</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Correo electrónico</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for sede in sedes %}
+
+                <tr>
+                    <td>{{ sede.nombre }}</td>
+                    <td>{{ sede.empresa.razon_social }}</td>
+                    <td>{{ sede.direccion }}</td>
+                    <td>{{ sede.telefono }}</td>
+                    <td>{{ sede.email }}</td>
+
+                    <td>
+                        {% if sede.activa %}
+                            <span style="color: #15803d;">
+                                Activa
+                            </span>
+                        {% else %}
+                            <span style="color: #b91c1c;">
+                                Inactiva
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">
+                        No existen sedes registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

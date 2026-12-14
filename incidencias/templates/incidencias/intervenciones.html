@@ -1,0 +1,116 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}SIGIT | Intervenciones técnicas{% endblock %}
+
+{% block content %}
+
+<h1>Intervenciones técnicas</h1>
+
+<p>
+    Consulta los informes de las actuaciones técnicas
+    registradas en el sistema.
+</p>
+
+<div class="panel">
+
+    <h2>Filtros de búsqueda</h2>
+
+    <form method="get">
+
+        <label for="q">Buscar intervención</label>
+
+        <input
+            type="text"
+            id="q"
+            name="q"
+            class="campo-filtro"
+            value="{{ busqueda }}"
+            placeholder="Incidencia, diagnóstico, actuación o solución"
+        >
+
+        <div style="margin-top: 20px;">
+
+            <button type="submit" class="btn-salir">
+                Buscar
+            </button>
+
+            <a href="{% url 'intervenciones_listado' %}"
+               class="btn-secundario">
+                Limpiar filtros
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<div class="panel" style="margin-top: 24px;">
+
+    <h2>Listado de intervenciones</h2>
+
+    <p>
+        Intervenciones encontradas: {{ intervenciones|length }}
+    </p>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Incidencia</th>
+                    <th>Técnico</th>
+                    <th>Diagnóstico</th>
+                    <th>Fecha de intervención</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for informe in intervenciones %}
+
+                <tr>
+
+                    <td>{{ informe.incidencia.asunto }}</td>
+
+                    <td>{{ informe.tecnico }}</td>
+
+                    <td>
+                        {{ informe.diagnostico|truncatechars:100 }}
+                    </td>
+
+                    <td>
+                        {{ informe.fecha_hora|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+                        <a href="{% url 'incidencia_detalle' informe.incidencia.id_ticket %}"
+                           class="btn-secundario">
+                            Ver incidencia
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="5">
+                        No existen intervenciones registradas.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

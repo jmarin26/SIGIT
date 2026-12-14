@@ -1,0 +1,53 @@
+
+{% extends "accounts/base.html" %}
+
+{% block title %}SIGIT | Editar incidencia{% endblock %}
+
+{% block content %}
+
+<h1>Editar incidencia</h1>
+
+<p>Actualiza los datos y el estado de la incidencia técnica.</p>
+
+<div class="panel" style="max-width: 900px;">
+
+    <h2>{{ incidencia.asunto }}</h2>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <div style="display: flex; gap: 12px; margin-top: 25px;">
+
+            <button type="submit"
+                style="background: #173451;
+                       color: white;
+                       padding: 12px 20px;
+                       border: none;
+                       border-radius: 6px;
+                       cursor: pointer;">
+
+                Guardar cambios
+
+            </button>
+
+            <a href="{% url 'incidencia_detalle' incidencia.id_ticket %}"
+               style="padding: 12px 20px;
+                      border: 1px solid #cbd5e1;
+                      border-radius: 6px;
+                      text-decoration: none;
+                      color: #173451;">
+
+                Cancelar
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
