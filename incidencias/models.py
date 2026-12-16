@@ -126,6 +126,7 @@ class InformeIntervencion(models.Model):
     solucion = models.TextField(blank=True)
 
 
+
 class AvisoVencimiento(models.Model):
     incidencia = models.ForeignKey(
         Incidencia,
@@ -136,3 +137,19 @@ class AvisoVencimiento(models.Model):
     fecha_generacion = models.DateTimeField(auto_now_add=True)
     atendido = models.BooleanField(default=False)
 
+    class Meta:
+        ordering = ["-fecha_generacion"]
+
+        verbose_name = "Aviso de vencimiento"
+        verbose_name_plural = "Avisos de vencimiento"
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["incidencia"],
+                condition=models.Q(atendido=False),
+                name="aviso_pendiente_por_incidencia"
+            )
+        ]
+
+    def __str__(self):
+        return f"Aviso: {self.incidencia.asunto}"

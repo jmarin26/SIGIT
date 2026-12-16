@@ -24,6 +24,10 @@ from django.utils import timezone
 from .forms import GestionIncidenciaForm
 from .forms import InformeIntervencionForm
 from .models import InformeIntervencion
+from .models import AvisoVencimiento
+
+
+
 
 
 @login_required(login_url="login")
@@ -202,6 +206,15 @@ def editar_incidencia(request, id_ticket):
 
             incidencia.save()
 
+            if incidencia.estado in [
+                EstadoTicket.RESUELTO,
+                EstadoTicket.CERRADO,
+            ]:
+                AvisoVencimiento.objects.filter(
+                    incidencia=incidencia,
+                    atendido=False,
+                ).update(atendido=True)
+
             if estado_anterior != incidencia.estado:
 
                 HistorialEstado.objects.create(
@@ -240,11 +253,22 @@ def editar_incidencia(request, id_ticket):
 @transaction.atomic
 def crear_intervencion(request, id_ticket):
 
+    incidencias = Incidencia.objects.all()
+
+    if request.method == "POST":
+        incidencias = incidencias.select_for_update()
+
     incidencia = get_object_or_404(
-        Incidencia,
+        incidencias,
         id_ticket=id_ticket,
         tecnico=request.user
     )
+
+    if incidencia.estado == EstadoTicket.CERRADO:
+        raise PermissionDenied(
+            "No se pueden registrar intervenciones "
+            "en una incidencia cerrada."
+        )
 
     if request.method == "POST":
 

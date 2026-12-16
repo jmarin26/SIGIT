@@ -42,6 +42,127 @@
         <div class="numero gris">{{ cerradas }}</div>
     </div>
 
+    <div class="tarjeta" style="border-left-color: #dc2626;">
+        <h3>Vencidas</h3>
+        <div class="numero" style="color: #dc2626;">
+            {{ total_vencidas }}
+        </div>
+    </div>
+
+    <div class="tarjeta" style="border-left-color: #d97706;">
+        <h3>Próximas a vencer</h3>
+        <div class="numero naranja">
+            {{ total_proximas_vencer }}
+        </div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Avisos de vencimiento</h2>
+
+    <p>
+        Incidencias vencidas o cuyo plazo finaliza
+        durante las próximas 24 horas.
+    </p>
+
+    <div class="tabla-contenedor">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Incidencia</th>
+                    <th>Estado</th>
+                    <th>Prioridad</th>
+                    <th>Técnico asignado</th>
+                    <th>Fecha de vencimiento</th>
+                    <th>Aviso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for incidencia in avisos %}
+
+                <tr>
+
+                    <td>{{ incidencia.asunto }}</td>
+
+                    <td>
+                        <span class="estado estado-{{ incidencia.estado }}">
+                            {{ incidencia.get_estado_display }}
+                        </span>
+                    </td>
+
+                    <td>{{ incidencia.prioridad.nombre }}</td>
+
+                    <td>
+                        {{ incidencia.tecnico|default:"Sin asignar" }}
+                    </td>
+
+                    <td>
+                        {{ incidencia.fecha_vencimiento|date:"d/m/Y H:i" }}
+                    </td>
+
+                    <td>
+
+                        {% if incidencia.fecha_vencimiento <= ahora %}
+
+                            <span style="background: #fee2e2;
+                                         color: #b91c1c;
+                                         padding: 5px 10px;
+                                         border-radius: 12px;
+                                         font-weight: bold;">
+                                Vencida
+                            </span>
+
+                        {% else %}
+
+                            <span style="background: #fef3c7;
+                                         color: #92400e;
+                                         padding: 5px 10px;
+                                         border-radius: 12px;
+                                         font-weight: bold;">
+                                Próxima a vencer
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        <a href="{% url 'incidencia_detalle' incidencia.id_ticket %}"
+                           style="background: #173451;
+                                  color: white;
+                                  padding: 8px 12px;
+                                  border-radius: 5px;
+                                  text-decoration: none;">
+                            Ver incidencia
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="7">
+                        No existen incidencias vencidas
+                        ni próximas a vencer.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
 </div>
 
 <div class="panel">
@@ -68,7 +189,14 @@
 
                 <tr>
 
-                    <td>{{ incidencia.asunto }}</td>
+                    <td>
+                        <a href="{% url 'incidencia_detalle' incidencia.id_ticket %}"
+                           style="color: #173451;
+                                  text-decoration: none;
+                                  font-weight: 500;">
+                            {{ incidencia.asunto }}
+                        </a>
+                    </td>
 
                     <td>
                         <span class="estado estado-{{ incidencia.estado }}">

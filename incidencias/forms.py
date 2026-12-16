@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import Incidencia, Categoria
+from .models import Incidencia, Categoria, EstadoTicket
 from django.contrib.auth import get_user_model
 
 from .models import InformeIntervencion
@@ -58,6 +58,19 @@ class IncidenciaForm(forms.ModelForm):
 
 class GestionIncidenciaForm(forms.ModelForm):
 
+    TRANSICIONES = {
+        EstadoTicket.ABIERTO: [
+            EstadoTicket.EN_PROGRESO,
+        ],
+        EstadoTicket.EN_PROGRESO: [
+            EstadoTicket.RESUELTO,
+        ],
+        EstadoTicket.RESUELTO: [
+            EstadoTicket.CERRADO,
+        ],
+        EstadoTicket.CERRADO: [],
+    }
+
     class Meta:
         model = Incidencia
 
@@ -90,6 +103,8 @@ class GestionIncidenciaForm(forms.ModelForm):
     def __init__(self, *args, usuario=None, **kwargs):
         super().__init__(*args, **kwargs)
 
+        self.estado_anterior = self.instance.estado
+
         self.fields["tecnico"].queryset = (
             get_user_model().objects.filter(
                 is_active=True,
@@ -99,7 +114,7 @@ class GestionIncidenciaForm(forms.ModelForm):
 
         self.fields["tecnico"].required = False
 
-        if not usuario.is_superuser:
+        if usuario is None or not usuario.is_superuser:
             for campo in [
                 "asunto",
                 "descripcion",
@@ -110,8 +125,54 @@ class GestionIncidenciaForm(forms.ModelForm):
             ]:
                 self.fields.pop(campo)
 
+        estados_permitidos = [
+            self.estado_anterior,
+            *self.TRANSICIONES.get(
+                self.estado_anterior, []
+            ),
+        ]
+
+        self.fields["estado"].choices = [
+            (valor, etiqueta)
+            for valor, etiqueta in EstadoTicket.choices
+            if valor in estados_permitidos
+        ]
+
         for campo in self.fields.values():
             campo.widget.attrs["class"] = "campo-filtro"
+
+    def clean_estado(self):
+
+        estado_nuevo = self.cleaned_data["estado"]
+
+        if estado_nuevo == self.estado_anterior:
+            return estado_nuevo
+
+        transiciones_permitidas = self.TRANSICIONES.get(
+            self.estado_anterior, []
+        )
+
+        if estado_nuevo not in transiciones_permitidas:
+            raise forms.ValidationError(
+                "La transición de estado no está permitida."
+            )
+
+        if estado_nuevo == EstadoTicket.RESUELTO:
+
+            existe_solucion = (
+                self.instance.intervenciones.filter(
+                    solucion__regex=r"\S"
+                ).exists()
+            )
+
+            if not existe_solucion:
+                raise forms.ValidationError(
+                    "Para resolver la incidencia debes registrar "
+                    "previamente un informe de intervención "
+                    "con la solución aplicada."
+                )
+
+        return estado_nuevo
 
 class InformeIntervencionForm(forms.ModelForm):
 

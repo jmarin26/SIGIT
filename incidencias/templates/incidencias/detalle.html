@@ -143,7 +143,7 @@
     <h2>Informes de intervención</h2>
 
     {% if perms.incidencias.add_informeintervencion %}
-        {% if request.user == incidencia.tecnico %}
+        {% if request.user == incidencia.tecnico and incidencia.estado != "cerrado" %}
 
             <a href="{% url 'intervencion_crear' incidencia.id_ticket %}"
             class="btn-salir">
