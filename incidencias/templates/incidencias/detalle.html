@@ -16,21 +16,46 @@
         Volver al listado
     </a>
 
+    {% if incidencia.estado != "anulado" %}
+
     {% if request.user.is_superuser or perms.incidencias.change_incidencia and request.user == incidencia.tecnico %}
 
-    <a href="{% url 'incidencia_editar' incidencia.id_ticket %}"
-    style="background: #173451;
-            color: white;
-            padding: 12px 20px;
-            border-radius: 6px;
-            text-decoration: none;
-            margin-left: 10px;">
+        <a href="{% url 'incidencia_editar' incidencia.id_ticket %}"
+           style="background: #173451;
+                  color: white;
+                  padding: 12px 20px;
+                  border-radius: 6px;
+                  text-decoration: none;
+                  margin-left: 10px;">
+            Editar incidencia
+        </a>
 
-        Editar incidencia
+        {% if incidencia.estado == "abierto" or incidencia.estado == "en_progreso" %}
 
-    </a>
+            <form method="post"
+                  action="{% url 'incidencia_anular' incidencia.id_ticket %}"
+                  style="display: inline-block; margin-left: 10px;"
+                  onsubmit="return confirm('¿Estás seguro de que deseas anular esta incidencia?');">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        style="background: #b42318;
+                               color: white;
+                               padding: 12px 20px;
+                               border: none;
+                               border-radius: 6px;
+                               cursor: pointer;">
+                    Anular incidencia
+                </button>
+
+            </form>
+
+        {% endif %}
 
     {% endif %}
+
+{% endif %}
 
 </div>
 
@@ -143,7 +168,7 @@
     <h2>Informes de intervención</h2>
 
     {% if perms.incidencias.add_informeintervencion %}
-        {% if request.user == incidencia.tecnico and incidencia.estado != "cerrado" %}
+        {% if request.user == incidencia.tecnico and incidencia.estado != "cerrado" and incidencia.estado != "anulado" %}
 
             <a href="{% url 'intervencion_crear' incidencia.id_ticket %}"
             class="btn-salir">

@@ -69,6 +69,7 @@ class GestionIncidenciaForm(forms.ModelForm):
             EstadoTicket.CERRADO,
         ],
         EstadoTicket.CERRADO: [],
+        EstadoTicket.ANULADO: [],
     }
 
     class Meta:

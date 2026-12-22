@@ -11,6 +11,7 @@ class EstadoTicket(models.TextChoices):
     EN_PROGRESO = "en_progreso", "En progreso"
     RESUELTO = "resuelto", "Resuelto"
     CERRADO = "cerrado", "Cerrado"
+    ANULADO = "anulado", "Anulado"
 
 
 class Categoria(models.Model):

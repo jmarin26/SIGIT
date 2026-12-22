@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import render
 from django.shortcuts import get_object_or_404
+from django.views.decorators.http import require_POST
 
 from .models import (
     Incidencia,
@@ -178,6 +179,11 @@ def editar_incidencia(request, id_ticket):
         id_ticket=id_ticket
     )
 
+    if incidencia.estado == EstadoTicket.ANULADO:
+        raise PermissionDenied(
+            "No se puede modificar una incidencia anulada."
+        )
+
     if not request.user.is_superuser:
         if incidencia.tecnico_id != request.user.pk:
             raise PermissionDenied
@@ -264,10 +270,13 @@ def crear_intervencion(request, id_ticket):
         tecnico=request.user
     )
 
-    if incidencia.estado == EstadoTicket.CERRADO:
+    if incidencia.estado in [
+        EstadoTicket.CERRADO,
+        EstadoTicket.ANULADO,
+    ]:
         raise PermissionDenied(
             "No se pueden registrar intervenciones "
-            "en una incidencia cerrada."
+            "en incidencias cerradas o anuladas."
         )
 
     if request.method == "POST":
@@ -337,4 +346,62 @@ def listado_intervenciones(request):
         request,
         "incidencias/intervenciones.html",
         contexto
+    )
+
+@login_required(login_url="login")
+@permission_required(
+    "incidencias.change_incidencia",
+    raise_exception=True
+)
+@require_POST
+@transaction.atomic
+def anular_incidencia(request, id_ticket):
+
+    incidencia = get_object_or_404(
+        Incidencia.objects.select_for_update(),
+        id_ticket=id_ticket
+    )
+
+    # Comprobar permisos
+    if not request.user.is_superuser:
+        if incidencia.tecnico_id != request.user.pk:
+            raise PermissionDenied(
+                "No tienes permiso para anular esta incidencia."
+            )
+
+    # Solo se pueden anular incidencias activas
+    if incidencia.estado not in [
+        EstadoTicket.ABIERTO,
+        EstadoTicket.EN_PROGRESO,
+    ]:
+        raise PermissionDenied(
+            "Esta incidencia no se puede anular."
+        )
+
+    estado_anterior = incidencia.estado
+
+    # Anulación lógica
+    incidencia.estado = EstadoTicket.ANULADO
+    incidencia.fecha_cierre = None
+    incidencia.save(
+        update_fields=["estado", "fecha_cierre"]
+    )
+
+    # Registrar la operación
+    HistorialEstado.objects.create(
+        incidencia=incidencia,
+        estado_anterior=estado_anterior,
+        estado_nuevo=EstadoTicket.ANULADO,
+        autor=request.user,
+    )
+
+    # Desactivar los avisos pendientes
+    AvisoVencimiento.objects.filter(
+        incidencia=incidencia,
+        atendido=False,
+    ).update(atendido=True)
+
+    return redirect(
+        "incidencia_detalle",
+        id_ticket=incidencia.id_ticket
     )
