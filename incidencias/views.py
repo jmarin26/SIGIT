@@ -350,6 +350,71 @@ def listado_intervenciones(request):
 
 @login_required(login_url="login")
 @permission_required(
+    "incidencias.change_informeintervencion",
+    raise_exception=True
+)
+@transaction.atomic
+def editar_intervencion(request, pk):
+
+    informes = InformeIntervencion.objects.select_related(
+        "incidencia", "tecnico"
+    )
+
+    if request.method == "POST":
+        informes = informes.select_for_update()
+
+    informe = get_object_or_404(informes, pk=pk)
+
+    if not request.user.is_superuser:
+        if (
+            informe.tecnico_id != request.user.pk
+            or informe.incidencia.tecnico_id != request.user.pk
+        ):
+            raise PermissionDenied(
+                "No tienes permiso para modificar este parte."
+            )
+
+    if informe.incidencia.estado not in [
+        EstadoTicket.ABIERTO,
+        EstadoTicket.EN_PROGRESO,
+    ]:
+        raise PermissionDenied(
+            "No se pueden modificar partes de incidencias "
+            "resueltas, cerradas o anuladas."
+        )
+
+    if request.method == "POST":
+        formulario = InformeIntervencionForm(
+            request.POST,
+            instance=informe
+        )
+
+        if formulario.is_valid():
+            if formulario.has_changed():
+                parte = formulario.save(commit=False)
+                parte.fecha_modificacion = timezone.now()
+                parte.modificado_por = request.user
+                parte.save()
+
+            return redirect(
+                "incidencia_detalle",
+                id_ticket=informe.incidencia_id
+            )
+    else:
+        formulario = InformeIntervencionForm(instance=informe)
+
+    return render(
+        request,
+        "incidencias/editar_intervencion.html",
+        {
+            "formulario": formulario,
+            "informe": informe,
+            "incidencia": informe.incidencia,
+        }
+    )
+
+@login_required(login_url="login")
+@permission_required(
     "incidencias.change_incidencia",
     raise_exception=True
 )

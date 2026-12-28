@@ -11,6 +11,7 @@ from incidencias.views import (
     editar_incidencia,
     listado_intervenciones,
     anular_incidencia,
+    editar_intervencion,
 )
 from incidencias.views import crear_intervencion
 from organizacion.views import listado_organizacion
@@ -83,5 +84,11 @@ urlpatterns = [
         "incidencias/<uuid:id_ticket>/anular/",
         anular_incidencia,
         name="incidencia_anular",
+    ),
+
+    path(
+        "intervenciones/<int:pk>/editar/",
+        editar_intervencion,
+        name="intervencion_editar",
     ),
 ]

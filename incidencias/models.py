@@ -126,6 +126,19 @@ class InformeIntervencion(models.Model):
     actuaciones = models.TextField()
     solucion = models.TextField(blank=True)
 
+    fecha_modificacion = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    modificado_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="intervenciones_modificadas",
+        null=True,
+        blank=True
+    )
+
 
 
 class AvisoVencimiento(models.Model):

@@ -88,9 +88,27 @@
 
                     <td>
                         <a href="{% url 'incidencia_detalle' informe.incidencia.id_ticket %}"
-                           class="btn-secundario">
+                            class="btn-secundario">
                             Ver incidencia
                         </a>
+
+                        {% if perms.incidencias.change_informeintervencion %}
+
+                            {% if request.user.is_superuser or informe.tecnico == request.user and informe.incidencia.tecnico == request.user %}
+
+                                {% if informe.incidencia.estado == "abierto" or informe.incidencia.estado == "en_progreso" %}
+
+                                    <a href="{% url 'intervencion_editar' informe.pk %}"
+                                        class="btn-secundario"
+                                        style="margin-left: 8px;">
+                                        Editar parte
+                                    </a>
+
+                                {% endif %}
+
+                            {% endif %}
+
+                        {% endif %}
                     </td>
 
                 </tr>
